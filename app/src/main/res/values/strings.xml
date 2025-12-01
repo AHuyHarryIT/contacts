@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Contact</string>
+    <string name="preview">Preview</string>
+    <string name="avatar">Avatar</string>
+    <string name="name">Name</string>
+    <string name="dob">Date of Birth</string>
+    <string name="email">Email</string>
+    <string name="save_details">Save</string>
+    <string name="view_details">View</string>
+    <string name="change_avatar">Change Avatar</string>
+    <string name="from_album">From photo album</string>
+    <string name="take_photo">Take photo</string>
+    <string name="fill_all_fields">Please fill all fields</string>
+    <string name="perm_storage_denied">Storage permission denied</string>
+    <string name="perm_camera_denied">Camera permission denied</string>
+    <string name="cannot_create_file">Cannot create image file</string>
+    <string name="saved_id">Saved (id=%1$d)</string>
+    <string name="back">Back</string>
+    <string name="required">Required</string>
+    <string name="pick_image">Pick Image</string>
+    <string name="invalid_email">Invalid email address</string>
+</resources>
