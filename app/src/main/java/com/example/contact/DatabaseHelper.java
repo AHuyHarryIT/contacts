@@ -12,7 +12,7 @@ import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DB_NAME = "contacts.db";
-    public static final int DB_VER = 9;
+    public static final int DB_VER = 1;
 
     public static final String TABLE_NAME = "details";
     public static final String COL_ID = "person_id";
@@ -21,11 +21,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_EMAIL = "email";
     public static final String COL_AVATAR_URI = "avatar_uri";
 
-    private final SQLiteDatabase database;
-
     public DatabaseHelper(Context ctx) {
         super(ctx, DB_NAME, null, DB_VER);
-        database = getWritableDatabase();
     }
 
     @Override
@@ -40,28 +37,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
-        db.execSQL("DROP TABLE IF EXISTS " + DB_NAME);
-        Log.w(this.getClass().getName(), DB_NAME + " database update to version " + newV + " - old data lost");
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
+        Log.w(getClass().getSimpleName(),
+                TABLE_NAME + " table updated to version " + newV + " - old data lost");
         onCreate(db);
     }
 
     public void insertPerson(String name, String dob, String email, String avatarUri) {
+        SQLiteDatabase db = getWritableDatabase();
         ContentValues rowValues = new ContentValues();
         rowValues.put(COL_NAME, name);
         rowValues.put(COL_DOB, dob);
         rowValues.put(COL_EMAIL, email);
         rowValues.put(COL_AVATAR_URI, avatarUri);
-        database.insertOrThrow(TABLE_NAME, null, rowValues);
+        db.insertOrThrow(TABLE_NAME, null, rowValues);
     }
 
     public List<Person> getAllPersons() {
         List<Person> list = new ArrayList<>();
-        Cursor c = database.query(TABLE_NAME, new String[]{COL_ID, COL_NAME, COL_DOB, COL_EMAIL, COL_AVATAR_URI}, null, null, null, null, COL_NAME + " ASC");
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor c = db.query(
+                TABLE_NAME,
+                new String[]{COL_ID, COL_NAME, COL_DOB, COL_EMAIL, COL_AVATAR_URI},
+                null, null, null, null,
+                COL_NAME + " ASC"
+        );
+
         int iId = c.getColumnIndexOrThrow(COL_ID);
         int iName = c.getColumnIndexOrThrow(COL_NAME);
         int iDob = c.getColumnIndexOrThrow(COL_DOB);
         int iEmail = c.getColumnIndexOrThrow(COL_EMAIL);
         int iAvatarUri = c.getColumnIndexOrThrow(COL_AVATAR_URI);
+
         while (c.moveToNext()) {
             list.add(new Person(
                     c.getLong(iId),
@@ -74,5 +82,4 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         c.close();
         return list;
     }
-
 }

@@ -1,7 +1,6 @@
 package com.example.contact;
 
 import android.Manifest;
-import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -10,7 +9,6 @@ import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Patterns;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -21,10 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
 
 public class AddContactActivity extends AppCompatActivity {
 
@@ -34,6 +29,7 @@ public class AddContactActivity extends AppCompatActivity {
 
     private String selectedAvatarUri;
 
+    // Pick image from gallery
     private final ActivityResultLauncher<Intent> pickMediaImagesLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
@@ -45,6 +41,7 @@ public class AddContactActivity extends AppCompatActivity {
                 }
             });
 
+    // Request READ_EXTERNAL_STORAGE
     private ActivityResultLauncher<String> requestReadImagesPerm;
 
     @Override
@@ -53,6 +50,7 @@ public class AddContactActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_contact);
 
         db = new DatabaseHelper(this);
+
         etName = findViewById(R.id.etName);
         etDob = findViewById(R.id.etDob);
         etEmail = findViewById(R.id.etEmail);
@@ -61,10 +59,10 @@ public class AddContactActivity extends AppCompatActivity {
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCancel = findViewById(R.id.btnCancel);
 
-        // Show date picker when clicking DOB
+        // DOB uses DatePicker
         etDob.setOnClickListener(v -> showDatePicker());
 
-        // Runtime permission launcher (only READ_EXTERNAL_STORAGE for API 31)
+        // Permission launcher
         requestReadImagesPerm = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
@@ -76,11 +74,16 @@ public class AddContactActivity extends AppCompatActivity {
                 }
         );
 
+        // Pick avatar from gallery
         btnUploadAvatar.setOnClickListener(v -> ensureReadImagesPermThenPick());
+
+        // Save contact
         btnSave.setOnClickListener(v -> savePerson());
+
+        // Cancel and go back
         btnCancel.setOnClickListener(v -> finish());
 
-        // Optional back arrow in app bar
+        // Back arrow in toolbar
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setTitle(R.string.add_contact);
@@ -95,22 +98,18 @@ public class AddContactActivity extends AppCompatActivity {
 
     private void showDatePicker() {
         final Calendar cal = Calendar.getInstance();
-        String cur = etDob.getText().toString().trim();
-        if (!cur.isEmpty()) {
-            try {
-                Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(cur);
-                if (d != null) cal.setTime(d);
-            } catch (Exception ignored) { }
-        }
-        int y = cal.get(Calendar.YEAR), m = cal.get(Calendar.MONTH), d = cal.get(Calendar.DAY_OF_MONTH);
 
-        DatePickerDialog dlg = new DatePickerDialog(this, (DatePicker view, int yy, int mm, int dd) -> {
+        int y = cal.get(Calendar.YEAR);
+        int m = cal.get(Calendar.MONTH);
+        int d = cal.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog dlg = new DatePickerDialog(this, (view, yy, mm, dd) -> {
             Calendar picked = Calendar.getInstance();
             picked.set(yy, mm, dd);
-            etDob.setText(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(picked.getTime()));
+            etDob.setText(yy + "-" + (mm + 1) + "-" + dd);
         }, y, m, d);
 
-        dlg.getDatePicker().setMaxDate(System.currentTimeMillis()); // no future DOB
+        dlg.getDatePicker().setMaxDate(System.currentTimeMillis());
         dlg.show();
     }
 
@@ -119,6 +118,7 @@ public class AddContactActivity extends AppCompatActivity {
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
 
+        // Validation
         if (name.isEmpty()) {
             etName.setError(getString(R.string.required));
             etName.requestFocus();

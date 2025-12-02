@@ -14,8 +14,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -23,57 +21,44 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvEmpty;
     private PersonAdapter adapter;
 
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
-
-    // When AddContactActivity finishes successfully, reload the list
+    // Reload list after AddContactActivity returns
     private final ActivityResultLauncher<Intent> addContactLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                // Regardless of result code, just refresh
-                loadData();
+                loadData();   // just reload every time
             });
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);  // <- updated layout below
+        setContentView(R.layout.activity_main);
 
         recycler = findViewById(R.id.recyclerPersons);
         tvEmpty = findViewById(R.id.tvEmpty);
         Button btnAdd = findViewById(R.id.btnAdd);
 
         recycler.setLayoutManager(new LinearLayoutManager(this));
-        recycler.setHasFixedSize(true);
         adapter = new PersonAdapter(new java.util.ArrayList<>());
         recycler.setAdapter(adapter);
 
         btnAdd.setOnClickListener(v ->
-                addContactLauncher.launch(new Intent(MainActivity.this, AddContactActivity.class)))
-        ;
+                addContactLauncher.launch(new Intent(MainActivity.this, AddContactActivity.class))
+        );
 
         loadData();
     }
 
     private void loadData() {
-        io.execute(() -> {
-            DatabaseHelper db = new DatabaseHelper(MainActivity.this);
-            final List<Person> people = db.getAllPersons();
-            runOnUiThread(() -> {
-                if (people == null || people.isEmpty()) {
-                    recycler.setVisibility(View.GONE);
-                    tvEmpty.setVisibility(View.VISIBLE);
-                } else {
-                    tvEmpty.setVisibility(View.GONE);
-                    recycler.setVisibility(View.VISIBLE);
-                    adapter = new PersonAdapter(people);
-                    recycler.setAdapter(adapter);
-                }
-            });
-        });
-    }
+        DatabaseHelper db = new DatabaseHelper(this);
+        List<Person> people = db.getAllPersons();
 
-
-    @Override protected void onDestroy() {
-        super.onDestroy();
-        io.shutdownNow();
+        if (people == null || people.isEmpty()) {
+            recycler.setVisibility(View.GONE);
+            tvEmpty.setVisibility(View.VISIBLE);
+        } else {
+            tvEmpty.setVisibility(View.GONE);
+            recycler.setVisibility(View.VISIBLE);
+            adapter = new PersonAdapter(people);
+            recycler.setAdapter(adapter);
+        }
     }
 }
