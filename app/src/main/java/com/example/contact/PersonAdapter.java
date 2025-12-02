@@ -24,8 +24,6 @@ public class PersonAdapter extends RecyclerView.Adapter<PersonAdapter.VH> {
         Person p = data.get(pos);
         if (p.avatarUri != null && !p.avatarUri.isEmpty())
             h.iv.setImageURI(Uri.parse(p.avatarUri));
-        else if (p.avatarRes != 0)
-            h.iv.setImageResource(p.avatarRes);
         else
             h.iv.setImageResource(R.drawable.ic_launcher_foreground);
 
