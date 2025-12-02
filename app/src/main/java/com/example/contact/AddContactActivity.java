@@ -135,6 +135,10 @@ public class AddContactActivity extends AppCompatActivity {
             return;
         }
 
+        if (selectedAvatarUri == null) {
+            selectedAvatarUri = "default";
+        }
+
         db.insertPerson(name, dob, email, selectedAvatarUri);
         setResult(RESULT_OK);
         finish();

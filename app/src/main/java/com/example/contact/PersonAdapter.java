@@ -22,10 +22,10 @@ public class PersonAdapter extends RecyclerView.Adapter<PersonAdapter.VH> {
     @Override
     public void onBindViewHolder(VH h, int pos) {
         Person p = data.get(pos);
-        if (p.avatarUri != null && !p.avatarUri.isEmpty())
-            h.iv.setImageURI(Uri.parse(p.avatarUri));
-        else
+        if (p.avatarUri == null || p.avatarUri.isEmpty() || p.avatarUri.equals("default"))
             h.iv.setImageResource(R.drawable.ic_launcher_foreground);
+        else
+            h.iv.setImageURI(Uri.parse(p.avatarUri));
 
         h.tvName.setText(p.name);
         h.tvEmail.setText(p.email);
