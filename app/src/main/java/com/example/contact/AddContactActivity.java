@@ -106,9 +106,9 @@ public class AddContactActivity extends AppCompatActivity {
         // Save or Update contact
         btnSave.setOnClickListener(v -> {
             if (isUpdateMode) {
-                updatePerson(contactId);
+                updateContact(contactId);
             } else {
-                savePerson();
+                saveContact();
             }
         });
 
@@ -140,7 +140,7 @@ public class AddContactActivity extends AppCompatActivity {
         dlg.show();
     }
 
-    private void savePerson() {
+    private void saveContact() {
         String name = etName.getText().toString().trim();
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
@@ -149,12 +149,12 @@ public class AddContactActivity extends AppCompatActivity {
             return;
         }
 
-        db.insertPerson(name, dob, email, selectedAvatarUri);
+        db.insertContact(name, dob, email, selectedAvatarUri);
         setResult(RESULT_OK);
         finish();
     }
 
-    private void updatePerson(long id) {
+    private void updateContact(long id) {
         String name = etName.getText().toString().trim();
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
@@ -163,7 +163,7 @@ public class AddContactActivity extends AppCompatActivity {
             return;
         }
 
-        db.updatePerson(id, name, dob, email, selectedAvatarUri);
+        db.updateContact(id, name, dob, email, selectedAvatarUri);
         setResult(RESULT_OK);
         finish();
     }
@@ -179,7 +179,7 @@ public class AddContactActivity extends AppCompatActivity {
             etDob.requestFocus();
             return true;
         }
-        if (isValidEmail(email)) {
+        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.setError(getString(R.string.invalid_email));
             etEmail.requestFocus();
             return true;
@@ -187,15 +187,9 @@ public class AddContactActivity extends AppCompatActivity {
         return false;
     }
 
-    private boolean isValidEmail(String s) {
-        return s == null || !Patterns.EMAIL_ADDRESS.matcher(s).matches();
-    }
-
     private void ensureReadImagesPermThenPick() {
-        // For Android 13+ (API 33+), we don't need READ_EXTERNAL_STORAGE for file picker
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            openImageFilePicker();
-        } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+        // For Android 13+ (API 33+), don't need READ_EXTERNAL_STORAGE for file picker
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
                 == PackageManager.PERMISSION_GRANTED) {
             openImageFilePicker();
         } else {

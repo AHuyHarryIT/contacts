@@ -6,7 +6,7 @@
     android:padding="8dp">
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerPersons"
+        android:id="@+id/recyclerContacts"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />

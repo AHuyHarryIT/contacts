@@ -7,22 +7,27 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.List;
 
-public class PersonAdapter extends RecyclerView.Adapter<PersonAdapter.VH> {
-    private final List<Person> data;
-    public PersonAdapter(List<Person> data) { this.data = data; }
+public class ContactAdapter extends RecyclerView.Adapter<ContactAdapter.VH> {
+    private final List<Contact> data;
+
+    public ContactAdapter(List<Contact> data) {
+        this.data = data;
+    }
 
     @Override
     public VH onCreateViewHolder(ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_person, parent, false);
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_contact, parent, false);
         return new VH(v);
     }
 
     @Override
     public void onBindViewHolder(VH h, int pos) {
-        Person p = data.get(pos);
+        Contact p = data.get(pos);
         if (p.avatarUri != null && !p.avatarUri.isEmpty())
             h.iv.setImageURI(Uri.parse(p.avatarUri));
         else
@@ -44,10 +49,15 @@ public class PersonAdapter extends RecyclerView.Adapter<PersonAdapter.VH> {
         });
     }
 
-    @Override public int getItemCount() { return data.size(); }
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
 
     static class VH extends RecyclerView.ViewHolder {
-        ImageView iv; TextView tvName, tvEmail, tvDob;
+        ImageView iv;
+        TextView tvName, tvEmail, tvDob;
+
         VH(View v) {
             super(v);
             iv = v.findViewById(R.id.ivRowAvatar);

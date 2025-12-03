@@ -16,15 +16,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-
     private RecyclerView recycler;
     private TextView tvEmpty;
-    private PersonAdapter adapter;
+    private ContactAdapter adapter;
 
     // Reload list after AddContactActivity returns
     private final ActivityResultLauncher<Intent> addContactLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                loadData();   // just reload every time
+                loadData();
             });
 
     @Override
@@ -32,12 +31,12 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        recycler = findViewById(R.id.recyclerPersons);
+        recycler = findViewById(R.id.recyclerContacts);
         tvEmpty = findViewById(R.id.tvEmpty);
         Button btnAdd = findViewById(R.id.btnAdd);
 
         recycler.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new PersonAdapter(new java.util.ArrayList<>());
+        adapter = new ContactAdapter(new java.util.ArrayList<>());
         recycler.setAdapter(adapter);
 
         btnAdd.setOnClickListener(v ->
@@ -55,15 +54,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadData() {
         DatabaseHelper db = new DatabaseHelper(this);
-        List<Person> people = db.getAllPersons();
+        List<Contact> contacts = db.getAllContacts();
 
-        if (people == null || people.isEmpty()) {
+        if (contacts == null || contacts.isEmpty()) {
             recycler.setVisibility(View.GONE);
             tvEmpty.setVisibility(View.VISIBLE);
         } else {
             tvEmpty.setVisibility(View.GONE);
             recycler.setVisibility(View.VISIBLE);
-            adapter = new PersonAdapter(people);
+            adapter = new ContactAdapter(contacts);
             recycler.setAdapter(adapter);
         }
     }

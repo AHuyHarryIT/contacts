@@ -12,10 +12,10 @@ import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DB_NAME = "contacts.db";
-    public static final int DB_VER = 1;
+    public static final int DB_VER = 2;
 
     public static final String TABLE_NAME = "details";
-    public static final String COL_ID = "person_id";
+    public static final String COL_ID = "id";
     public static final String COL_NAME = "name";
     public static final String COL_DOB = "dob";
     public static final String COL_EMAIL = "email";
@@ -43,7 +43,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public void insertPerson(String name, String dob, String email, String avatarUri) {
+    public void insertContact(String name, String dob, String email, String avatarUri) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues rowValues = new ContentValues();
         rowValues.put(COL_NAME, name);
@@ -53,8 +53,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insertOrThrow(TABLE_NAME, null, rowValues);
     }
 
-    public List<Person> getAllPersons() {
-        List<Person> list = new ArrayList<>();
+    public List<Contact> getAllContacts() {
+        List<Contact> list = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
 
         Cursor c = db.query(
@@ -71,7 +71,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int iAvatarUri = c.getColumnIndexOrThrow(COL_AVATAR_URI);
 
         while (c.moveToNext()) {
-            list.add(new Person(
+            list.add(new Contact(
                     c.getLong(iId),
                     c.getString(iName),
                     c.getString(iDob),
@@ -83,7 +83,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    public void updatePerson(long id, String name, String dob, String email, String avatarUri) {
+    public void updateContact(long id, String name, String dob, String email, String avatarUri) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_NAME, name);
@@ -93,7 +93,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.update(TABLE_NAME, values, COL_ID + "=?", new String[]{String.valueOf(id)});
     }
 
-    public void deletePerson(long id) {
+    public void deleteContact(long id) {
         SQLiteDatabase db = getWritableDatabase();
         db.delete(TABLE_NAME, COL_ID + "=?", new String[]{String.valueOf(id)});
     }
