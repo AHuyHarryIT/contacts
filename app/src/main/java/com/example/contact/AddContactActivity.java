@@ -96,6 +96,8 @@ public class AddContactActivity extends AppCompatActivity {
             } else {
                 ivPreview.setImageResource(R.drawable.ic_launcher_foreground);
             }
+
+            btnSave.setText("Update");
         }
 
         // Pick avatar from file system
@@ -143,7 +145,7 @@ public class AddContactActivity extends AppCompatActivity {
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
 
-        if (!validateInputs(name, dob, email)) {
+        if (validateInputs(name, dob, email)) {
             return;
         }
 
@@ -157,7 +159,7 @@ public class AddContactActivity extends AppCompatActivity {
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
 
-        if (!validateInputs(name, dob, email)) {
+        if (validateInputs(name, dob, email)) {
             return;
         }
 
@@ -170,19 +172,19 @@ public class AddContactActivity extends AppCompatActivity {
         if (name.isEmpty()) {
             etName.setError(getString(R.string.required));
             etName.requestFocus();
-            return false;
+            return true;
         }
         if (dob.isEmpty()) {
             etDob.setError(getString(R.string.required));
             etDob.requestFocus();
-            return false;
+            return true;
         }
         if (isValidEmail(email)) {
             etEmail.setError(getString(R.string.invalid_email));
             etEmail.requestFocus();
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
     private boolean isValidEmail(String s) {
