@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
@@ -35,9 +34,8 @@ public class AddContactActivity extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Uri uri = result.getData().getData();
                     if (uri != null) {
-                        final int takeFlags = result.getData().getFlags()
-                                & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                        getContentResolver().takePersistableUriPermission(uri, takeFlags);
+                        getContentResolver().takePersistableUriPermission(uri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
                         selectedAvatarUri = uri.toString();
                         ivPreview.setImageURI(uri);
@@ -155,7 +153,7 @@ public class AddContactActivity extends AppCompatActivity {
             etDob.requestFocus();
             return;
         }
-        if (!isValidEmail(email)) {
+        if (isValidEmail(email)) {
             etEmail.setError(getString(R.string.invalid_email));
             etEmail.requestFocus();
             return;
@@ -182,7 +180,7 @@ public class AddContactActivity extends AppCompatActivity {
             etDob.requestFocus();
             return;
         }
-        if (!isValidEmail(email)) {
+        if (isValidEmail(email)) {
             etEmail.setError(getString(R.string.invalid_email));
             etEmail.requestFocus();
             return;
@@ -194,7 +192,7 @@ public class AddContactActivity extends AppCompatActivity {
     }
 
     private boolean isValidEmail(String s) {
-        return s != null && Patterns.EMAIL_ADDRESS.matcher(s).matches();
+        return s == null || !Patterns.EMAIL_ADDRESS.matcher(s).matches();
     }
 
     private void ensureReadImagesPermThenPick() {
