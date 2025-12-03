@@ -29,25 +29,33 @@ public class AddContactActivity extends AppCompatActivity {
 
     private String selectedAvatarUri;
 
-    // Pick image from gallery
-    private final ActivityResultLauncher<Intent> pickMediaImagesLauncher =
+    // Pick image from file system
+    private final ActivityResultLauncher<Intent> pickImageFileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Uri uri = result.getData().getData();
                     if (uri != null) {
+                        final int takeFlags = result.getData().getFlags()
+                                & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        getContentResolver().takePersistableUriPermission(uri, takeFlags);
+
                         selectedAvatarUri = uri.toString();
                         ivPreview.setImageURI(uri);
                     }
                 }
             });
 
-    // Request READ_EXTERNAL_STORAGE
+    // Request READ_EXTERNAL_STORAGE (for Android 12 and below)
     private ActivityResultLauncher<String> requestReadImagesPerm;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_contact);
+
+        Intent i = getIntent();
+        boolean isUpdate = "update".equals(i.getStringExtra("mode"));
+
 
         db = new DatabaseHelper(this);
 
@@ -67,27 +75,45 @@ public class AddContactActivity extends AppCompatActivity {
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
                     if (granted) {
-                        openMediaImagesPicker();
+                        openImageFilePicker();
                     } else {
                         toast(getString(R.string.perm_storage_denied));
                     }
                 }
         );
 
-        // Pick avatar from gallery
+        // Store update mode data
+        final boolean isUpdateMode = isUpdate;
+        final long contactId = isUpdate ? i.getLongExtra("id", -1) : -1;
+
+        if (isUpdate) {
+            etName.setText(i.getStringExtra("name"));
+            etDob.setText(i.getStringExtra("dob"));
+            etEmail.setText(i.getStringExtra("email"));
+
+            selectedAvatarUri = i.getStringExtra("avatar");
+
+            if (selectedAvatarUri != null && !selectedAvatarUri.isEmpty()) {
+                ivPreview.setImageURI(Uri.parse(selectedAvatarUri));
+            } else {
+                ivPreview.setImageResource(R.drawable.ic_launcher_foreground);
+            }
+        }
+
+        // Pick avatar from file system
         btnUploadAvatar.setOnClickListener(v -> ensureReadImagesPermThenPick());
 
-        // Save contact
-        btnSave.setOnClickListener(v -> savePerson());
+        // Save or Update contact
+        btnSave.setOnClickListener(v -> {
+            if (isUpdateMode) {
+                updatePerson(contactId);
+            } else {
+                savePerson();
+            }
+        });
 
         // Cancel and go back
         btnCancel.setOnClickListener(v -> finish());
-
-        // Back arrow in toolbar
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle(R.string.add_contact);
-        }
     }
 
     @Override
@@ -135,11 +161,34 @@ public class AddContactActivity extends AppCompatActivity {
             return;
         }
 
-        if (selectedAvatarUri == null) {
-            selectedAvatarUri = "default";
+        db.insertPerson(name, dob, email, selectedAvatarUri);
+        setResult(RESULT_OK);
+        finish();
+    }
+
+    private void updatePerson(long id) {
+        String name = etName.getText().toString().trim();
+        String dob = etDob.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
+
+        // Validation
+        if (name.isEmpty()) {
+            etName.setError(getString(R.string.required));
+            etName.requestFocus();
+            return;
+        }
+        if (dob.isEmpty()) {
+            etDob.setError(getString(R.string.required));
+            etDob.requestFocus();
+            return;
+        }
+        if (!isValidEmail(email)) {
+            etEmail.setError(getString(R.string.invalid_email));
+            etEmail.requestFocus();
+            return;
         }
 
-        db.insertPerson(name, dob, email, selectedAvatarUri);
+        db.updatePerson(id, name, dob, email, selectedAvatarUri);
         setResult(RESULT_OK);
         finish();
     }
@@ -149,18 +198,25 @@ public class AddContactActivity extends AppCompatActivity {
     }
 
     private void ensureReadImagesPermThenPick() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+        // For Android 13+ (API 33+), we don't need READ_EXTERNAL_STORAGE for file picker
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            openImageFilePicker();
+        } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
                 == PackageManager.PERMISSION_GRANTED) {
-            openMediaImagesPicker();
+            openImageFilePicker();
         } else {
             requestReadImagesPerm.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
         }
     }
 
-    private void openMediaImagesPicker() {
-        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+    private void openImageFilePicker() {
+        // Use ACTION_GET_CONTENT to pick from file system (including Downloads, Drive, etc.)
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("image/*");
-        pickMediaImagesLauncher.launch(Intent.createChooser(intent, getString(R.string.pick_image)));
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        // Allow persistable URI permissions
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        pickImageFileLauncher.launch(Intent.createChooser(intent, getString(R.string.pick_image)));
     }
 
     private void toast(String msg) {

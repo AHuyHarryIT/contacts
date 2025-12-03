@@ -47,6 +47,12 @@ public class MainActivity extends AppCompatActivity {
         loadData();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadData();
+    }
+
     private void loadData() {
         DatabaseHelper db = new DatabaseHelper(this);
         List<Person> people = db.getAllPersons();

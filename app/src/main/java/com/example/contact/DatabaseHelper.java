@@ -82,4 +82,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         c.close();
         return list;
     }
+
+    public void updatePerson(long id, String name, String dob, String email, String avatarUri) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_NAME, name);
+        values.put(COL_DOB, dob);
+        values.put(COL_EMAIL, email);
+        values.put(COL_AVATAR_URI, avatarUri);
+        db.update(TABLE_NAME, values, COL_ID + "=?", new String[]{String.valueOf(id)});
+    }
+
+    public void deletePerson(long id) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete(TABLE_NAME, COL_ID + "=?", new String[]{String.valueOf(id)});
+    }
 }

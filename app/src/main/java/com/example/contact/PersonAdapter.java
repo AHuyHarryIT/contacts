@@ -1,5 +1,6 @@
 package com.example.contact;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,14 +23,25 @@ public class PersonAdapter extends RecyclerView.Adapter<PersonAdapter.VH> {
     @Override
     public void onBindViewHolder(VH h, int pos) {
         Person p = data.get(pos);
-        if (p.avatarUri == null || p.avatarUri.isEmpty() || p.avatarUri.equals("default"))
-            h.iv.setImageResource(R.drawable.ic_launcher_foreground);
-        else
+        if (p.avatarUri != null && !p.avatarUri.isEmpty())
             h.iv.setImageURI(Uri.parse(p.avatarUri));
+        else
+            h.iv.setImageResource(R.drawable.ic_launcher_foreground);
 
         h.tvName.setText(p.name);
         h.tvEmail.setText(p.email);
         h.tvDob.setText(p.dob);
+
+        // Click listener to open ContactDetailActivity
+        h.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), ContactDetailActivity.class);
+            intent.putExtra("id", p.id);
+            intent.putExtra("name", p.name);
+            intent.putExtra("dob", p.dob);
+            intent.putExtra("email", p.email);
+            intent.putExtra("avatar", p.avatarUri);
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override public int getItemCount() { return data.size(); }
