@@ -131,6 +131,7 @@ public class AddContactActivity extends AppCompatActivity {
             Calendar picked = Calendar.getInstance();
             picked.set(yy, mm, dd);
             etDob.setText(yy + "-" + (mm + 1) + "-" + dd);
+            etDob.setError(null);
         }, y, m, d);
 
         dlg.getDatePicker().setMaxDate(System.currentTimeMillis());
@@ -142,20 +143,7 @@ public class AddContactActivity extends AppCompatActivity {
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
 
-        // Validation
-        if (name.isEmpty()) {
-            etName.setError(getString(R.string.required));
-            etName.requestFocus();
-            return;
-        }
-        if (dob.isEmpty()) {
-            etDob.setError(getString(R.string.required));
-            etDob.requestFocus();
-            return;
-        }
-        if (isValidEmail(email)) {
-            etEmail.setError(getString(R.string.invalid_email));
-            etEmail.requestFocus();
+        if (!validateInputs(name, dob, email)) {
             return;
         }
 
@@ -169,26 +157,32 @@ public class AddContactActivity extends AppCompatActivity {
         String dob = etDob.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
 
-        // Validation
-        if (name.isEmpty()) {
-            etName.setError(getString(R.string.required));
-            etName.requestFocus();
-            return;
-        }
-        if (dob.isEmpty()) {
-            etDob.setError(getString(R.string.required));
-            etDob.requestFocus();
-            return;
-        }
-        if (isValidEmail(email)) {
-            etEmail.setError(getString(R.string.invalid_email));
-            etEmail.requestFocus();
+        if (!validateInputs(name, dob, email)) {
             return;
         }
 
         db.updatePerson(id, name, dob, email, selectedAvatarUri);
         setResult(RESULT_OK);
         finish();
+    }
+
+    private boolean validateInputs(String name, String dob, String email) {
+        if (name.isEmpty()) {
+            etName.setError(getString(R.string.required));
+            etName.requestFocus();
+            return false;
+        }
+        if (dob.isEmpty()) {
+            etDob.setError(getString(R.string.required));
+            etDob.requestFocus();
+            return false;
+        }
+        if (isValidEmail(email)) {
+            etEmail.setError(getString(R.string.invalid_email));
+            etEmail.requestFocus();
+            return false;
+        }
+        return true;
     }
 
     private boolean isValidEmail(String s) {
